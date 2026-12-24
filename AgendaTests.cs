@@ -288,8 +288,11 @@ sealed partial class Widget {
     }
     void PowerTests(){
         var minute=new DateTime(2026,12,1,12,0,0);
-        Verify(UntilNextMinute(minute,minute)==60000 &&
-            UntilNextMinute(minute,minute.AddMilliseconds(57890))==2110 &&
+        Verify(UntilNextMinute(minute,minute)==60032 &&
+            UntilNextMinute(minute,minute.AddMilliseconds(57890))==2142 &&
+            UntilNextMinute(minute,minute.AddMilliseconds(59999))==33 &&
+            UntilNextMinute(minute,minute.AddMilliseconds(32))==60000 &&
+            UntilNextMinute(minute,minute.AddMinutes(1))==1 &&
             UntilNextMinute(minute,minute.AddSeconds(61))==1,"minute timer accounts for render time and rollover");
         parallax=undulate=true;
         var p=Locate(140);

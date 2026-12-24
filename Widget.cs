@@ -616,7 +616,13 @@ sealed partial class Widget : Form
         timer.Start();
     }
     static int UntilNextMinute(DateTime shown,DateTime now){
-        return (int)Math.Max(1,Math.Min(60000,Math.Ceiling((shown.AddMinutes(1)-now).TotalMilliseconds)));
+        // WinForms timers can fire slightly early relative to the wall clock.
+        // Aim two common Windows timer ticks past the edge to avoid a second
+        // wake. Recalculate from the wall minute each time so there is no drift.
+        const int slackMs=32;
+        double remaining=(shown.AddMinutes(1)-now).TotalMilliseconds;
+        if(remaining<=0)return 1;
+        return (int)Math.Min(60000+slackMs,Math.Ceiling(remaining)+slackMs);
     }
     protected override void OnMouseDown(MouseEventArgs e)
     {
